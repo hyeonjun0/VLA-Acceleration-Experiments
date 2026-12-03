@@ -14,9 +14,9 @@ import pyarrow.parquet as pq
 from .runner import SUCCESS_TOLERANCE, derived_seed
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent / "shelf_retrieval"))
+sys.path.insert(0, str(HERE.parent / "speedtuning_fasal/shelf_retrieval_and_cube_stacking"))
 from block_policy import CommandGP, INPUT_CENTER, INPUT_SCALES
-from policy import AMPLITUDE, NOISE, DELTA_F, DELTA_G, confidence_multiplier
+from shelf_speed_policy import AMPLITUDE, NOISE, DELTA_F, DELTA_G, confidence_multiplier
 
 DATA = Path(os.environ.get("ROBOCASA_DEMOS", HERE / ".runtime" / "demos"))
 SPEEDS = (1.0, 1.25, 1.5)

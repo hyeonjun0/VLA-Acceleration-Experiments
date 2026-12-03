@@ -7,15 +7,15 @@ MUJOCO_LOG.TXT
 .runtime/
 .venv/
 robocasa_fasal/results/
-shelf_retrieval/results/
-meeting/cube_handoff/paired/
-meeting/cube_handoff/training/
-meeting/peg_insertion/test/
-meeting/peg_insertion/check/
-meeting/peg_insertion/extra/
-meeting/peg_insertion/screen/
-meeting/peg_insertion/refine/
-meeting/peg_insertion/validate/
+speedtuning_fasal/shelf_retrieval_and_cube_stacking/results/
+speedtuning_fasal/bimanual_cube_handoff/paired/
+speedtuning_fasal/bimanual_cube_handoff/training/
+speedtuning_fasal/bimanual_peg_insertion/test/
+speedtuning_fasal/bimanual_peg_insertion/check/
+speedtuning_fasal/bimanual_peg_insertion/extra/
+speedtuning_fasal/bimanual_peg_insertion/screen/
+speedtuning_fasal/bimanual_peg_insertion/refine/
+speedtuning_fasal/bimanual_peg_insertion/validate/
 
 # Local simulator inputs, learned models and evaluation outputs
 *.npz

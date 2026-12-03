@@ -2,7 +2,7 @@
 
 로봇이 물체에 접근하고, 잡고, 옮기는 동안 **언제 속도를 높여도 되는가?** 산학 최종보고서에서는 명령 주기와 배속이 성공률·접촉력에 미치는 영향을 측정했다. 12월 2일 발표에서는 같은 초기 장면에서 SpeedTuning 단독과 FA-SAL 결합 정책을 비교했다.
 
-[산학 최종보고서 PDF][report] · [보고서 쪽별 재실행 안내](act/README.md#pdf-2430쪽-재실행) · [12월 2일 발표 실험 안내](meeting/README.md)
+[산학 최종보고서 PDF][report] · [보고서 쪽별 재실행 안내](act/README.md#pdf-2430쪽-재실행) · [SpeedTuning·FA-SAL 배속 비교](speedtuning_fasal/README.md)
 
 ## 최종보고서 24–30쪽
 
@@ -17,10 +17,10 @@
 
 | 과제 | SpeedTuning과 비교한 결과 | 코드 |
 |---|---|---|
-| 양팔 페그 삽입 | FA-SAL 결합 시 성공당 시간이 기본 물성에서 **27.4%**, 변경 물성에서 **32.0%** 줄었다. | [감속 구간 선택](meeting/peg_insertion/run.py) · [안전 평가](robocasa_fasal/speedtuning_9h_insertion.py) |
-| 양팔 큐브 인계 | 안전 위반 없이 마지막 0.10초까지 왼손이 큐브를 지지한 인계 1건당 시간이 **22.89초 → 5.13초**로 줄었다. | [배속 정책](meeting/cube_handoff/worker.py) · [인계 집계](meeting/cube_handoff/score_retained.py) |
-| 선반 인출 | 속도 우선 설정은 성공당 시간이 **25.6%** 줄고 성공은 **280/288 → 277/288회**로 줄었다. 파지 직전만 감속한 고정 규칙은 **288/288회** 성공했고 성공당 시간도 가장 짧았다. | [배속 비교](shelf_retrieval/speed_comparison.py) · [파지 직전 감속](shelf_retrieval/shelf_reference_refinement.py) |
-| 두 큐브 쌓기 | 저위험 설정은 **288/288회** 안전 위반 없이 성공했다. 성공당 시간은 **5.641초 → 5.003초**로 줄었다. | [쌓기 동작](shelf_retrieval/stack_physics.py) · [운반 속도 선택](shelf_retrieval/speed_refinement.py) |
+| 양팔 페그 삽입 | FA-SAL 결합 시 성공당 시간이 기본 물성에서 **27.4%**, 변경 물성에서 **32.0%** 줄었다. | [감속 구간 선택](speedtuning_fasal/bimanual_peg_insertion/evaluate_peg_speed_policies.py) · [안전 평가](speedtuning_fasal/bimanual_peg_insertion/peg_contact_dynamics.py) |
+| 양팔 큐브 인계 | 안전 위반 없이 마지막 0.10초까지 왼손이 큐브를 지지한 인계 1건당 시간이 **22.89초 → 5.13초**로 줄었다. | [배속 정책](speedtuning_fasal/bimanual_cube_handoff/train_and_evaluate_handoff_policies.py) · [인계 집계](speedtuning_fasal/bimanual_cube_handoff/score_retained_handoffs.py) |
+| 선반 인출 | 속도 우선 설정에서 성공당 시간은 **25.6%** 단축됐고 성공은 **280/288 → 277/288회**였다. 파지 직전만 감속한 고정 규칙은 **288/288회** 성공했고 성공당 시간도 가장 짧았다. | [배속 비교](speedtuning_fasal/shelf_retrieval_and_cube_stacking/compare_shelf_speed_policies.py) · [파지 직전 감속](speedtuning_fasal/shelf_retrieval_and_cube_stacking/shelf_reference_refinement.py) |
+| 두 큐브 쌓기 | 저위험 설정은 **288/288회** 안전 위반 없이 성공했다. 성공당 시간은 **5.641초 → 5.003초**로 줄었다. | [쌓기 동작](speedtuning_fasal/shelf_retrieval_and_cube_stacking/stack_physics.py) · [운반 속도 선택](speedtuning_fasal/shelf_retrieval_and_cube_stacking/speed_refinement.py) |
 
 보고서 30쪽의 **시도당 시간**과 12월 발표의 **성공당 시간**은 모두 실패에 쓴 시간을 포함한다. 전자는 총 시도 수로, 후자는 성공 수로 나눈다. 큐브 인계에서는 종료 유지와 안전 조건을 모두 만족한 인계 수가 분모다.
 
@@ -42,6 +42,6 @@ python -m unittest discover -s act/robotwin -p test_timebase.py
 |---|---|---|
 | `VLA-PDF-24-30-reproduction.zip` | `python act/robotwin/figure20.py report_data/figure20` | 그림 20의 과제별 성공 횟수 |
 | 같은 PDF 자료 묶음 | `python evidence/pdf_results.py report_data` | 핀 접촉력, 접촉 후 가속, GR00T, 서랍·캐비닛 표 |
-| `VLA-20261202-models-and-evaluation-v2.zip` | `python evidence/summarize.py` | 12월 발표 네 과제의 성공·시간 지표와 RoboCasa 놓기 결과 |
+| `VLA-SpeedTuning-FA-SAL-models-and-evaluation.zip` | `python evidence/summarize_speed_policy_results.py` | 12월 발표 네 과제의 성공·시간 지표와 RoboCasa 놓기 결과 |
 
 [report]: %E1%84%89%E1%85%A1%E1%86%AB%E1%84%92%E1%85%A1%E1%86%A8%E1%84%8E%E1%85%AC%E1%84%8C%E1%85%A9%E1%86%BC%E1%84%87%E1%85%A9%E1%84%80%E1%85%A9%E1%84%89%E1%85%A5_%E1%84%80%E1%85%A9%E1%84%85%E1%85%A7%E1%84%83%E1%85%A2_1125%20%283%29.pdf

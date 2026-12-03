@@ -66,12 +66,12 @@ def choose(config, env, monitor, proposed):
     return cap
 
 
-def init():
+def init(use_guard=True):
     global policy, guard, hashes
     torch.set_num_threads(1)
     policy = task.RainbowSpeedPolicy.load(CHECKPOINT)
-    guard = task.loadgps(MODEL)
-    hashes = [sha(CHECKPOINT), sha(MODEL)]
+    guard = task.loadgps(MODEL) if use_guard else None
+    hashes = [sha(CHECKPOINT), sha(MODEL) if use_guard else None]
     task.ROOT = ROOT
     task.OFF = SEEDS
 
@@ -166,14 +166,23 @@ def scene(job):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("config", type=Path)
+    parser.add_argument("config", help="A JSON policy plan, or baseline for SpeedTuning alone")
     parser.add_argument("cohort", choices=list(SEEDS))
     parser.add_argument("n", type=int)
     parser.add_argument("domains", nargs="+", choices=["nominal", "ood"])
     parser.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
-    configs = json.loads(args.config.read_text())
-    with mp.get_context("fork").Pool(args.workers, initializer=init) as pool:
+    configs = (
+        {"phase": {}} if args.config == "baseline" else json.loads(Path(args.config).read_text())
+    )
+    if not configs:
+        parser.error("The policy plan is empty")
+    use_guard = any(name != "phase" for name in configs)
+    if not CHECKPOINT.is_file():
+        parser.error(f"Missing Rainbow checkpoint: {CHECKPOINT}")
+    if use_guard and not MODEL.is_file():
+        parser.error(f"Missing trained first-lift guard: {MODEL}")
+    with mp.get_context("fork").Pool(args.workers, initializer=init, initargs=(use_guard,)) as pool:
         for _ in pool.imap_unordered(
             scene,
             [(args.cohort, d, i, configs) for i in range(args.n) for d in args.domains],

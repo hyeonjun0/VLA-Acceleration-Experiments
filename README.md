@@ -26,3 +26,21 @@ python -m unittest discover -s act/robotwin -p test_timebase.py
 - [ACT 실행 가속과 접촉력 평가](act/README.md)
 - [서랍·캐비닛 FA-SAL 시연 재생](robocasa_fasal/README.md)
 - [12월 2일 발표 네 과제의 학습·평가 순서](meeting/README.md)
+
+## 발표 수치 재현에 필요한 파일
+
+공개 저장소는 실험 코드와 실행 안내를 제공한다. 발표 수치를 원래 설정으로 검증하려면 다음 자료를 함께 준비해야 한다.
+
+| 확인하려는 내용 | 추가 입력 |
+|---|---|
+| 12월 2일 발표 표 재집계 | 페그의 물성별 장면 CSV, 큐브의 블록별 CSV, 선반·쌓기의 평가 요약 JSON. 아래 총괄 집계에는 RoboCasa의 CSV와 고정 설정도 사용한다. |
+| 같은 초기 상태에서 정책 재실행 | 발표 당시의 Rainbow 가중치, 보정된 GP, 고정 배속 계획, 시드와 동일한 시뮬레이터 환경 |
+| ACT 및 접촉력 재평가 | 실험별 정책 체크포인트 또는 원래 목표 궤적, 장면과 초기 상태. 그림 20의 원래 150쌍 명단은 아직 확인되지 않았다. |
+
+보관한 결과로 발표 표를 다시 계산하는 예시다. `--evidence-dir` 아래에는 `report/`와 `meeting/`이 있어야 한다. 큐브 명령은 시도별 로그에서 5개 학습 시드의 처음 43개 블록을 다시 집계한다. 페그 보고서는 짝지은 장면에서 성공당 시간 단축률의 95% 구간을 다시 계산한다.
+
+```bash
+python evidence/summarize.py --evidence-dir /data/evidence --setting /data/gp_inputs/setting.json
+python meeting/cube_handoff/score_retained.py /data/cube/paired > cube_blocks.csv
+python meeting/peg_insertion/report.py /data/peg_run > peg_report.md
+```

@@ -15,16 +15,28 @@ export PYTHONPATH="$PWD:$SPEEDTUNING"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 ```
 
-**페그.** 초기 자세별 속도 계획을 고른 후 그리퍼를 닫는 구간에서 감속하고, 들어 올린 뒤에는 GP가 허용하는 범위에서 운반 속도를 높인다. 원래 평가를 재생하려면 로컬 배속 계획과 학습된 GP가 필요하다. `PEG_MODEL_DIR` 아래에 `first_lift_guard.json`, `wide_model/deployment.json`, `transport_model.json`을 둔다. 기존 Rainbow 가중치가 있다면 `PEG_CHECKPOINT`로 지정한다. 새로 학습할 때는 첫 명령을 쓴다.
+**페그.** 초기 자세별 속도 계획을 고른 후 그리퍼를 닫는 구간에서 감속하고, 들어 올린 뒤에는 GP가 허용하는 범위에서 운반 속도를 높인다. 단독 평가에는 Rainbow 체크포인트가 필요하다. 첫 명령으로 학습하거나 기존 파일의 경로를 `PEG_CHECKPOINT`로 지정한 뒤 단독 평가를 실행한다.
 
 ```bash
 python meeting/train_rainbow.py peg "$SPEEDTUNING"
-export PEG_MODEL_DIR=/data/peg_models
-python meeting/peg_insertion/run.py /data/peg_plans/baseline.json test 1 nominal --workers 1
+python meeting/peg_insertion/run.py baseline test 1 nominal --workers 1
+```
+
+결합 정책에는 첫 들기 시점, 확장 배속, 운반 구간을 평가하는 GP와 검증 단계에서 선택한 배속 계획이 추가로 필요하다. 같은 Rainbow 가중치로 세 GP를 다시 학습하는 순서는 다음과 같다. 기본 출력 위치는 `meeting/peg_insertion/`이다. 첫 스크립트는 초기·보정 장면을 수집하고 네 차례 능동 수집 후 마지막 보정 장면으로 안전 하한을 정한다.
+
+```bash
+python meeting/peg_insertion/train_first_lift.py --fit-only
+python meeting/peg_insertion/train_wide.py
+python meeting/peg_insertion/fit_transport.py
+```
+
+기존 모델을 쓸 때는 `first_lift_guard.json`, `wide_model/deployment.json`, `transport_model.json`이 들어 있는 디렉터리를 `PEG_MODEL_DIR`로 지정한다. 발표 당시 선택한 `frozen.json`은 별도 입력이다.
+
+```bash
 python meeting/peg_insertion/run.py /data/peg_plans/frozen.json test 1 nominal --workers 1
 ```
 
-발표와 같은 평가량은 양쪽 명령의 `1 nominal`을 `2400 nominal ood`로 바꾼다. OOD는 질량·관성 1.5배, 마찰 0.5배다. [감속 구간과 속도 상한](peg_insertion/run.py) · [GP 수집과 보정](peg_insertion/train_wide.py) · [위반 평가](peg_insertion/safety_audit.py)
+발표와 같은 평가량은 단독·결합 명령의 `1 nominal`을 `2400 nominal ood`로 바꾼다. OOD는 질량·관성 1.5배, 마찰 0.5배다. [감속 구간과 속도 상한](peg_insertion/run.py) · [GP 수집과 보정](peg_insertion/train_wide.py) · [위반 평가](peg_insertion/safety_audit.py)
 
 **큐브 인계.** 속도 프로그램별 종료 상태를 예측하고, 속도 우선·저위험 설정에서 서로 다른 프로그램을 선택한다. 학습한 Rainbow 정책을 사용해 `fit` 단계에서 경로 선택기와 GP를 만든다. 기존 Rainbow 학습 폴더는 `CUBE_TRAINING_DIR`로 지정할 수 있다. 아래 예는 학습 시드 하나와 평가 장면 128개를 사용한다.
 

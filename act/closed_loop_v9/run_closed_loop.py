@@ -28,6 +28,9 @@ def run(args, policy=None):
     out.mkdir(parents=True, exist_ok=False)
     (out / "raw_chunks").mkdir()
     meta = json.loads((ROOT / "protocol.json").read_text())
+    gates_path = ROOT / "paired_initial_gates.json"
+    if gates_path.is_file():
+        meta.update(json.loads(gates_path.read_text())[f"{args.task}/{args.seed}"])
     meta.update(getattr(args, "initial_gate", {}))
     start = time.perf_counter()
     plant = None

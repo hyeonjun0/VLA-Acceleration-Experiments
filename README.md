@@ -4,8 +4,8 @@
 
 | 발표 항목 | 읽을 코드 | 비교하는 내용 |
 |---|---|---|
-| 보고서 24쪽 · 명령 주기 | [명령 시계](act/robotwin/timebase.py) · [chunk 배속 변환](act/robotwin/retime_chunk.py) | 재관측 주기, 목표 전송 주기, 경로 배속을 구분한다. |
-| 25–26쪽 · RIM 서랍·핀 | [동일 시간 서랍 비교](act/rim/drawer_matched_forces.py) · [핀 접촉력](act/rim/grasped_peg.py) | 같은 목표 경로에서 시간 배분을 바꾸고 접촉 합력과 작업 성공을 측정한다. |
+| 보고서 24쪽 · 명령 주기 | [그림 20 집계](act/robotwin/figure20.py) · [SmolVLA 실행기](act/robotwin/paced/runner.py) | 재관측 주기, 목표 전송 주기, 경로 배속을 구분한다. |
+| 25–26쪽 · RIM 서랍·핀 | [동일 시간 서랍 비교](act/rim/drawer_matched_forces.py) · [핀 접촉력 0.25 ms 재생](act/rim/grasped_peg_sensitivity.py) | 같은 목표 경로에서 시간 배분을 바꾸고 접촉 합력과 작업 성공을 측정한다. |
 | 27쪽 · 접촉 후 가속 | [접촉 검출](act/contact/detector.py) · [파지 후 가속](act/contact_timing/run_trial.py) · [GR00T 재계획](act/closed_loop_v9/chunk_planner.py) | 관절 신호로 접촉을 감지하고 배속 또는 다음 실행 시간을 고른다. |
 | 28–30쪽 · RoboCasa FA-SAL | [전이·안전 GP](robocasa_fasal/drawer_mark_grasp_gp.py) · [같은 장면에서 두 정책 재생](robocasa_fasal/replay_report.py) | 파지·인출 중 최대 한 명령을 가속하고 최종 놓기 위치와 시간을 비교한다. |
 | 12/02 · 양팔 페그 삽입 | [속도 상한 선택](meeting/peg_insertion/run.py) · [접촉 상태와 안전 평가](robocasa_fasal/speedtuning_9h_insertion.py) | 소켓 접촉 후 감속과 그리퍼를 닫을 때 감속하는 조건을 비교한다. |
@@ -35,7 +35,7 @@ python -m unittest discover -s act/robotwin -p test_timebase.py
 |---|---|
 | 12월 2일 발표 표 재집계 | 페그의 물성별 장면 CSV, 큐브의 블록별 CSV, 선반·쌓기의 평가 요약 JSON. 아래 총괄 집계에는 RoboCasa의 CSV와 고정 설정도 사용한다. |
 | 같은 초기 상태에서 정책 재실행 | 발표 당시의 Rainbow 가중치, 보정된 GP, 고정 배속 계획, 시드와 동일한 시뮬레이터 환경 |
-| ACT 및 접촉력 재평가 | 실험별 정책 체크포인트 또는 원래 목표 궤적, 장면과 초기 상태. 그림 20의 원래 150쌍 명단은 아직 확인되지 않았다. |
+| ACT 및 접촉력 재평가 | 그림 20의 150개 초기조건과 15·30 Hz 실행 시점, 핀 삽입 72회의 제어열, 접촉 검출 신호, FA-SAL 시연은 별도 자료 묶음에 있다. RIM 서랍과 일부 RoboCasa 실험의 남은 입력은 [쪽별 재실행 안내](act/README.md#pdf-2430쪽-재실행)에 적었다. |
 
 보관한 결과로 발표 표를 다시 계산하는 예시다. `--evidence-dir` 아래에는 `report/`와 `meeting/`이 있어야 한다. 큐브 명령은 시도별 로그에서 5개 학습 시드의 처음 43개 블록을 다시 집계한다. 페그 보고서는 짝지은 장면에서 성공당 시간 단축률의 95% 구간을 다시 계산한다.
 

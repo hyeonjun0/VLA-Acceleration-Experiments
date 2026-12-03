@@ -8,7 +8,7 @@ BASE = (
     Path(os.environ.get("RIM_ROOT", "rim_v6")).resolve()
     / "cache/projects/2026_gr00t_droid/robust_scheduling"
 )
-CHECKPOINT = BASE / "robocasa365_checkpoints/gr00t_atomic_posttrained"
+CHECKPOINT = Path(os.environ.get("GROOT_CHECKPOINT", BASE / "robocasa365_checkpoints/gr00t_atomic_posttrained"))
 REV = "event_clock_base_qvel_snapshot_v4"
 GOAL_FIELDS = ["goal_pos", "goal_ori", "goal_qpos", "goal_qvel", "goal_vel", "goal_torque"]
 STATE_FIELDS = GOAL_FIELDS + [
@@ -68,8 +68,28 @@ def plain(v):
     return v
 
 
+def asset_path(value):
+    if isinstance(value, str) and value.startswith("/"):
+        for project in ("robocasa", "robosuite"):
+            marker = f"/{project}/models/assets/"
+            if marker in value:
+                return project + "/models/assets/" + value.split(marker, 1)[1]
+    return value
+
+
+def scene_metadata(value):
+    if isinstance(value, dict):
+        return {key: scene_metadata(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [scene_metadata(item) for item in value]
+    return asset_path(value)
+
+
 def canonical(xml):
     root = ET.fromstring(xml)
+    for e in root.iter():
+        if "file" in e.attrib:
+            e.set("file", asset_path(e.get("file")))
     for e in root.iter("mesh"):
         if e.get("file", "").lower().endswith(".obj") and e.get("content_type") == "model/obj":
             del e.attrib["content_type"]
@@ -86,7 +106,7 @@ def matched_environment(task, seed, source, max_attempts=12):
 
     reference = canonical((source / "scene.xml").read_text())
     meta = json.dumps(
-        json.loads((source / "episode_metadata.json").read_text()), sort_keys=True, default=str
+        scene_metadata(json.loads((source / "episode_metadata.json").read_text())), sort_keys=True, default=str
     )
     attempts = []
     for attempt in range(max_attempts):
@@ -99,7 +119,7 @@ def matched_environment(task, seed, source, max_attempts=12):
         entry = dict(
             attempt=attempt + 1,
             scene_equal=actual == reference,
-            metadata_equal=json.dumps(n.get_ep_meta(), sort_keys=True, default=str) == meta,
+            metadata_equal=json.dumps(scene_metadata(n.get_ep_meta()), sort_keys=True, default=str) == meta,
             scene_sha256=hashlib.sha256(actual).hexdigest(),
         )
         attempts.append(entry)
@@ -148,8 +168,8 @@ def restore_initial(n, source):
     assert canonical(n.sim.model.get_xml()) == canonical((source / "scene.xml").read_text()), (
         "Scene mismatch"
     )
-    assert json.dumps(n.get_ep_meta(), sort_keys=True, default=str) == json.dumps(
-        json.loads((source / "episode_metadata.json").read_text()), sort_keys=True, default=str
+    assert json.dumps(scene_metadata(n.get_ep_meta()), sort_keys=True, default=str) == json.dumps(
+        scene_metadata(json.loads((source / "episode_metadata.json").read_text())), sort_keys=True, default=str
     ), "Episode metadata mismatch"
     delta = float(np.max(np.abs(before - expected)))
     # Only restore the already validated same scene. Keep the pre-restore discrepancy as evidence.
